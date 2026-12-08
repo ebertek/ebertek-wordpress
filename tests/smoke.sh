@@ -30,7 +30,7 @@ containers+=("$running")
 wait_for_health "$running" healthy
 
 without_fpm=$(docker run --detach --health-interval=2s --health-retries=1 \
-	--health-start-period=0s --entrypoint sleep "$image" 120)
+	--health-start-period=1s --entrypoint sleep "$image" 120)
 containers+=("$without_fpm")
 docker exec "$without_fpm" php-fpm -t
 wait_for_health "$without_fpm" unhealthy
