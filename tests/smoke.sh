@@ -18,6 +18,8 @@ wait_for_health() {
 	return 1
 }
 
+tests/healthcheck.sh
+
 docker run --rm --entrypoint php "$image" -r \
 	'if (PHP_MAJOR_VERSION !== 8 || PHP_MINOR_VERSION !== 5) { exit(1); }'
 docker run --rm --entrypoint php "$image" -r \

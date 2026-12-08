@@ -26,7 +26,7 @@ The GitHub release reflects the bundled upstream WordPress version; it is not an
 - The upstream image already includes `intl`, `mysqli`, `imagick`, `gd` and `zip`; this image installs just `pdo_mysql`.
 - Runs PHP-FPM as `www-data`, matching the previous custom image.
 - The image health check sends a local FastCGI request to PHP-FPM's native
-  `/_fpm_ping` path at `127.0.0.1:9000` and expects `pong`. It checks that a
+  `/_fpm_ping` path at `127.0.0.1:9000` and requires a valid CGI success response with the body `pong`. It checks that a
   worker is serving requests. Website and database checks are separate. A
   reverse proxy should keep the ping path private.
 - Mounted `/usr/local/etc/php/conf.d` overrides image-provided extension INI files. Preserve the extension-enabling configurations.
