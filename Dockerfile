@@ -4,11 +4,15 @@ FROM wordpress:7.1.5-php8.5-fpm-alpine@sha256:7d161794e2fec88472eaa641a83e6a391e
 SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
 
 RUN set -eux; \
+    apk add --no-cache fcgi; \
     apk add --no-cache --virtual .build-deps $PHPIZE_DEPS; \
     docker-php-ext-install -j "$(nproc)" pdo_mysql; \
     apk del --no-network .build-deps
 
+COPY --chmod=0644 zz-healthcheck.conf /usr/local/etc/php-fpm.d/zz-healthcheck.conf
+COPY --chmod=0755 wordpress-healthcheck /usr/local/bin/wordpress-healthcheck
+
 USER www-data
 
-HEALTHCHECK --interval=1m --timeout=10s --start-period=1m --retries=3 \
-    CMD php-fpm -t || exit 1
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --start-interval=5s --retries=3 \
+    CMD ["/usr/local/bin/wordpress-healthcheck"]

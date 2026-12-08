@@ -1,0 +1,9 @@
+#!/bin/sh
+
+response=$(
+	REQUEST_METHOD=GET SCRIPT_NAME=/_fpm_ping SCRIPT_FILENAME=/_fpm_ping \
+		REQUEST_URI=/_fpm_ping cgi-fcgi -bind -connect 127.0.0.1:9000
+) || exit 1
+
+body=$(printf '%s\n' "$response" | tr -d '\r' | sed '1,/^$/d')
+[ "$body" = pong ]

@@ -25,9 +25,12 @@ The GitHub release reflects the bundled upstream WordPress version; it is not an
 
 - The upstream image already includes `intl`, `mysqli`, `imagick`, `gd` and `zip`; this image installs just `pdo_mysql`.
 - Runs PHP-FPM as `www-data`, matching the previous custom image.
-- `php-fpm -t` validates FPM configuration, not actual site/database availability.
+- The image health check sends a local FastCGI request to PHP-FPM's native
+  `/_fpm_ping` path at `127.0.0.1:9000` and expects `pong`. It checks that a
+  worker is serving requests. Website and database checks are separate. A
+  reverse proxy should keep the ping path private.
 - Mounted `/usr/local/etc/php/conf.d` overrides image-provided extension INI files. Preserve the extension-enabling configurations.
 - This workflow builds `linux/amd64`; changing PHP versions requires a deliberate edit.
 - Renovate's first run with digest pinning enabled should propose a pinDigest PR, then subsequent upstream digest changes will trigger digest PRs. The Dockerfile's FROM stays on the same human-readable WordPress tag and appends `@sha256:...`.
 - Renovate PR automerge depends on GitHub repository permissions and branch rules. Protect the default branch with required build checks before allowing automatic merges.
-- The workflow creates a distinct build release for every qualifying Dockerfile change. Deploy the commit-suffixed tag (or a downstream pinned digest) when you need immutable deployments.
+- The workflow creates a distinct build release for qualifying image source changes. Deploy the commit-suffixed tag (or a downstream pinned digest) when you need immutable deployments.

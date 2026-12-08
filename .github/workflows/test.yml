@@ -1,0 +1,22 @@
+name: Test WordPress image
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Build test image
+        run: docker build --tag wordpress-smoke:local .
+
+      - name: Smoke test
+        run: tests/smoke.sh wordpress-smoke:local

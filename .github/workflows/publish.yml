@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - Dockerfile
+      - wordpress-healthcheck
+      - zz-healthcheck.conf
       - .github/workflows/publish.yml
   workflow_dispatch:
 
@@ -62,15 +64,7 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Smoke test
-        shell: bash
-        run: |
-          set -euo pipefail
-          docker run --rm --entrypoint php wordpress-smoke:local -r \
-            'if (PHP_MAJOR_VERSION !== 8 || PHP_MINOR_VERSION !== 5) { exit(1); }'
-          docker run --rm --entrypoint php wordpress-smoke:local -r \
-            'foreach (["mysqli", "intl", "pdo_mysql", "imagick", "gd", "zip"] as $ext) { if (!extension_loaded($ext)) { fwrite(STDERR, "$ext missing\n"); exit(1); } }'
-          docker run --rm --entrypoint php-fpm wordpress-smoke:local -t
-          test "$(docker image inspect wordpress-smoke:local --format '{{.Config.User}}')" = 'www-data'
+        run: tests/smoke.sh wordpress-smoke:local
 
       - name: Publish images
         shell: bash
