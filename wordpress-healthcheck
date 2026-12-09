@@ -1,0 +1,29 @@
+#!/bin/sh
+
+response=$(
+	REQUEST_METHOD=GET SCRIPT_NAME=/_fpm_ping SCRIPT_FILENAME=/_fpm_ping \
+		REQUEST_URI=/_fpm_ping cgi-fcgi -bind -connect 127.0.0.1:9000
+) || exit 1
+
+printf '%s\n' "$response" | awk '
+	{ sub(/\r$/, "") }
+	!reading_body && $0 == "" { reading_body = 1; next }
+	!reading_body {
+		if ($0 !~ /^[A-Za-z0-9-]+:/) {
+			invalid = 1
+			next
+		}
+		name = tolower(substr($0, 1, index($0, ":") - 1))
+		value = $0
+		sub(/^[^:]+:[ \t]*/, "", value)
+		if (name == "status" && (++statuses > 1 || value !~ /^2[0-9][0-9]([ \t]+[^[:cntrl:]]*)?$/)) {
+			invalid = 1
+		}
+		if (name == "content-type" && (++content_types > 1 || value == "")) {
+			invalid = 1
+		}
+		next
+	}
+	{ if (++body_lines > 1 || $0 != "pong") invalid = 1 }
+	END { exit !(reading_body && content_types == 1 && body_lines == 1 && !invalid) }
+'
