@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
-FROM wordpress:7.2.0-php8.5-fpm-alpine@sha256:a86e54c3572c97109f37ac8fb63a518b2d4d85d8e2b3021075899cd146272936
+FROM wordpress:7.2.0-php8.5-fpm-alpine@sha256:42d2ab3da4dd4cdf30494b2919504f394ce7defba066431ec1c2f603e2af9f9c
 
 SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
 
